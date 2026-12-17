@@ -142,6 +142,34 @@ def 분석하고_출력하기(남김, 설정):
     else:
         print("전체 평균: 분석할 행이 없습니다")
 
+def 결과_저장하기(남김, 설정, 경로="분석결과.csv"):
+    """분류별 소비 분석 결과를 CSV 파일로 저장한다."""
+
+    합계, 건수, 최대 = 집계하기(남김)
+    단위 = 설정["단위"]
+
+    with open(경로, "w", encoding="utf-8-sig",
+              newline="") as 파일:
+
+        작성기 = csv.writer(파일)
+
+        작성기.writerow([
+            "분류",
+            f"합계({단위})",
+            "건수",
+            f"최댓값({단위})"
+        ])
+
+        for 분류 in sorted(합계, key=lambda k: -합계[k]):
+            작성기.writerow([
+                분류,
+                합계[분류],
+                건수[분류],
+                최대[분류]
+            ])
+
+    return 경로
+
 
 def main():
     설정 = config.설정()
@@ -158,10 +186,16 @@ def main():
 
     print("버린 행 수: %d  (%s)" % (
         sum(버림.values()),
-        " · ".join("%s %d" % (k, v) for k, v in 버림.items())
+        " · ".join(
+            "%s %d" % (k, v)
+            for k, v in 버림.items()
+        )
     ))
 
     분석하고_출력하기(남김, 설정)
+
+    저장경로 = 결과_저장하기(남김, 설정)
+    print(f"분석 결과 저장: {저장경로}")
 
 
 if __name__ == "__main__":
